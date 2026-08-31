@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3883122ec95df4206a0d890d28bcf558, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: BlastGame.Runtime::BlastGame.Config.GameConfig
+  HorizontalRocketProbability: 0.5
+  TntExplosionRadius: 2
+  TntComboExplosionRadius: 3
+  TntRocketArmSpan: 1
+  RocketPartExitCells: 1
+  VaseHealth: 2
+  StoneHealth: 1
+  ChaliceBoxDoorHealth: 1
+  ChaliceBoxGoal: 10
+  GatherSortingBoost: 200

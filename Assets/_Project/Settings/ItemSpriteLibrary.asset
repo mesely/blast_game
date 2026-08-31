@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68952190ef26a48058ada599b23b9dfa, type: 3}
+  m_Name: ItemSpriteLibrary
+  m_EditorClassIdentifier: BlastGame.Runtime::BlastGame.Config.ItemSpriteLibrary
+  _pixelsPerUnit: 100
+  _cubeDefault:
+  - {fileID: 21300000, guid: 5889ef01f1f2e486f86fa5c33ee3136d, type: 3}
+  - {fileID: 21300000, guid: 530543eed5963456b94f11e1f7a465c3, type: 3}
+  - {fileID: 21300000, guid: 97a0531d35cae4bfc8de5163c0234670, type: 3}
+  - {fileID: 21300000, guid: 3e28b8cd1990641858f1884effa873b3, type: 3}
+  _cubeRocketHint:
+  - {fileID: 21300000, guid: c972454dd39404ffdab1c0edc0861c3f, type: 3}
+  - {fileID: 21300000, guid: f00848f43615545e18e810e6dcd85008, type: 3}
+  - {fileID: 21300000, guid: 826b339680da1463d8c5a01e5fe3d4e0, type: 3}
+  - {fileID: 21300000, guid: 8a7e4dfe98f30463b9575e6315e728f9, type: 3}
+  _cubeTntHint:
+  - {fileID: 21300000, guid: 470236bf6530d42e48509fb16f1005cb, type: 3}
+  - {fileID: 21300000, guid: 2ef756a76c00a49cc868a66734c3e690, type: 3}
+  - {fileID: 21300000, guid: ff9a36f90f4d14762adebcd83e84fa59, type: 3}
+  - {fileID: 21300000, guid: 722f48c1175cf4e5cb199223ca916925, type: 3}
+  _cubeParticle:
+  - {fileID: 21300000, guid: 53ac93ff3a7424d0fb7802b05b57324b, type: 3}
+  - {fileID: 21300000, guid: bbcc5fbb105934da59f0c416ba442dba, type: 3}
+  - {fileID: 21300000, guid: 812a434ec63e9453da697dee0677c2c2, type: 3}
+  - {fileID: 21300000, guid: deeeeed312c404884b6c99aa07f4d658, type: 3}
+  _vaseIntact: {fileID: 21300000, guid: acb61186926c542e4a3a803dbe17c488, type: 3}
+  _vaseCracked: {fileID: 21300000, guid: a538df7552a8c41ebbb8a914efbc966b, type: 3}
+  _vaseParticles:
+  - {fileID: 21300000, guid: f4d032890a1b6422db164346fc8506ad, type: 3}
+  - {fileID: 21300000, guid: a0d69fea4047a409888f669d673dee79, type: 3}
+  - {fileID: 21300000, guid: 6d04051a12fb14c44991a2cb4affb81f, type: 3}
+  _stone: {fileID: 21300000, guid: 95163fb8513e44a68ba9fcd1b5457ec5, type: 3}
+  _stoneParticles:
+  - {fileID: 21300000, guid: f2a73ae86523f45298c803691c3c0eac, type: 3}
+  - {fileID: 21300000, guid: 6c2ae97c760314ba795815944d70025b, type: 3}
+  - {fileID: 21300000, guid: 78e294b84d0594d4e8c54eacb809efc0, type: 3}
+  _chaliceBoxBackground: {fileID: 21300000, guid: d11c39db7cedf454195af424c2a79383, type: 3}
+  _chaliceBoxDoors: {fileID: 21300000, guid: be80b1935ed394ebeb74959926874d92, type: 3}
+  _chalice: {fileID: 21300000, guid: 8fd8a5da27721404ebb60b9344eef5b5, type: 3}
+  _chaliceBoxBodyParticles:
+  - {fileID: 21300000, guid: ea16225f4fab344eba6ad5ad80845acf, type: 3}
+  - {fileID: 21300000, guid: bd97a279519b84ccb8db92c601c80db5, type: 3}
+  - {fileID: 21300000, guid: 6902ce40c8ba641b6a857e654335bb87, type: 3}
+  - {fileID: 21300000, guid: 45c30f4b1ac824444b054b5973228579, type: 3}
+  - {fileID: 21300000, guid: 4c30c339d7a4f4f22a79674790d1c5bc, type: 3}
+  _chaliceBoxDoorParticles:
+  - {fileID: 21300000, guid: dae87f771f7b24dd88d6b4c0b85c52bd, type: 3}
+  - {fileID: 21300000, guid: a3a1ff658e5994f1fa45ba6d0aeed428, type: 3}
+  - {fileID: 21300000, guid: 9c832fbdc1fe04b7089ba131f68f54fb, type: 3}
+  - {fileID: 21300000, guid: eff3aa416809e40789b91bc3d1ef5b06, type: 3}
+  - {fileID: 21300000, guid: 4ed11bf2d90bb4b65a9764c1a738e7dc, type: 3}
+  - {fileID: 21300000, guid: e59997717307a4e9e83e69966eb6a12a, type: 3}
+  - {fileID: 21300000, guid: 0a803773e924f4b56815552b02b359ca, type: 3}
+  - {fileID: 21300000, guid: 1635035b5c307423387152088b225a51, type: 3}
+  - {fileID: 21300000, guid: 0508c046227f5404a9aa88e35c84febc, type: 3}
+  - {fileID: 21300000, guid: 15e608d6ef137450493503c459990e69, type: 3}
+  _tnt: {fileID: 21300000, guid: ada623eeb793e40a2ba9a8685933c7f0, type: 3}
+  _tntParticles:
+  - {fileID: 21300000, guid: f1d8148ec890b4c1c89b5f133332b97e, type: 3}
+  - {fileID: 21300000, guid: d5e08e0d0fb21449e881c0ff39f75d6e, type: 3}
+  _horizontalRocket: {fileID: 21300000, guid: dbbbd0b0d64e241b386c7f0b265b02bf, type: 3}
+  _verticalRocket: {fileID: 21300000, guid: d364f5f19a6dd4daa88db13d2ea82309, type: 3}
+  _rocketPartLeft: {fileID: 21300000, guid: b1ff18f66ca5c4d25aa69266e69daf94, type: 3}
+  _rocketPartRight: {fileID: 21300000, guid: 613b779b0ad034e9aa459ad6b857c7e3, type: 3}
+  _rocketPartTop: {fileID: 21300000, guid: 81d05d9e9f74e44b2907d07a4acf7e0f, type: 3}
+  _rocketPartBottom: {fileID: 21300000, guid: fd5dba456691749a48a4bee496a5614a, type: 3}
+  _rocketSmokeParticle: {fileID: 21300000, guid: a4f861a40c80344b88491c0ef82d4abc, type: 3}
+  _rocketStarParticle: {fileID: 21300000, guid: 63f67e5e20cc14cb08b2ad70d7498c09, type: 3}
+  _gridBackground: {fileID: 21300000, guid: d8e45078fba644b4aa3e2849ea13e789, type: 3}
+  _topUi: {fileID: 21300000, guid: 466575d72f7824055acb24aceb9e6049, type: 3}
+  _goalCheck: {fileID: 21300000, guid: 599eaf0b3249241fea1a0fbe56ef9b35, type: 3}
+  _popupBase: {fileID: 21300000, guid: 8a4b70f3eb3fe4f6abcf0cf6d22c071b, type: 3}
+  _popupRibbon: {fileID: 21300000, guid: 89bd84b5ccfa24457bbd545b0eb0337f, type: 3}
+  _popupCloseButton: {fileID: 21300000, guid: fd5dc4085b781470e8da3f478649feb7, type: 3}
+  _celebrationStar: {fileID: 21300000, guid: 456bda1c7e33d4e20bd77b25af7cbbea, type: 3}
+  _celebrationStarParticle: {fileID: 21300000, guid: 1c37f97a7bf3449e0a52a805167905ec, type: 3}
+  _menuButtonBody: {fileID: 21300000, guid: 8f3c87305f2c741a7ad402be0c6e1bc2, type: 3}
+  _menuButtonFrame: {fileID: 21300000, guid: 9a7e0573056804bb6ab68e4264e8834c, type: 3}
+  _menuBackground: {fileID: 21300000, guid: b529066433bd74a68bcdce059ab57058, type: 3}

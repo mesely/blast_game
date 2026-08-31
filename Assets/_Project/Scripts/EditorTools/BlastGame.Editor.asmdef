@@ -1,0 +1,9 @@
+{
+    "name": "BlastGame.Editor",
+    "rootNamespace": "BlastGame.EditorTools",
+    "references": [ "BlastGame.Runtime", "Unity.TextMeshPro", "UnityEngine.UI" ],
+    "includePlatforms": [ "Editor" ],
+    "excludePlatforms": [],
+    "autoReferenced": true,
+    "noEngineReferences": false
+}
