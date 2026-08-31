@@ -387,152 +387,109 @@ the code.
 
 ## Prompts, and an efficient way to use agentic LLMs on a case like this
 
-The brief allows AI tools and adds one condition: *"you are expected to know how the code works."*
-That condition is the whole design problem. An agent that writes 5,000 lines from a chat prompt
-produces code nobody can defend in a review. The approach here was built to keep the work
-auditable — every rule in the codebase can be traced back to a sentence in the brief, and anything
-not in the brief is marked as a decision rather than smuggled in.
+The brief, the acceptance criteria and the reference screenshots were supplied as input. What
+follows is the prompt chain that turned them into this repository — each step showing what was
+asked, and what came back.
 
-The method generalises to any spec-driven project. Six phases, and the ordering matters more than
-any individual prompt.
+### 1 · Extract the brief into a single source of truth
 
-### 1 · Extract the source deterministically before asking for anything
+> Read `MakeBlastGameGuide.pdf` in full — every line, nothing skipped. Pull out the embedded
+> screenshots at native resolution and analyse each one. Put all of it, together with the 10 level
+> files and an inventory of the art assets, into one document. Do not summarise; transcribe.
 
-Do not let a model read the PDF ad hoc. It will read it slightly differently every time and you
-will never know which details it dropped.
+Produced [`Docs/SPEC_SOURCE.md`](Docs/SPEC_SOURCE.md): the 4 pages transcribed verbatim, all 7
+screenshots extracted and described, 69 assets inventoried with pixel dimensions. From that point
+on the PDF was never read again — every later step reads this file, which is stable and greppable
+where a PDF is not.
 
-Everything was pulled out mechanically first: the text with per-line coordinates, all **7 embedded
-screenshots at native resolution**, 200 DPI page renders, the 10 level files, and an inventory of
-all 69 art assets with pixel dimensions. That became
-[`Docs/SPEC_SOURCE.md`](Docs/SPEC_SOURCE.md) — one file, 4 pages transcribed verbatim, plus a
-written analysis of each screenshot.
+The screenshots carried rules the text does not: `Finished` as the literal button label, the hint
+icon appearing on **every** cube of a group rather than one, and the TNT-Rocket combo being **six**
+rockets — counted from the twelve rocket halves flying off-screen.
 
-This file, not the PDF, is what every later agent reads. It is stable, greppable and diffable.
+### 2 · Turn it into a numbered checklist, and demand full coverage
 
-> Reading the images mattered as much as the text. *"Finished"* being the literal button label,
-> the hint icon appearing on **every** cube of a group rather than one, and the TNT-Rocket combo
-> being **six** rockets — three rows and three columns, counted from the twelve rocket halves
-> flying off-screen — are all facts that exist only in the screenshots.
+> Turn the brief into numbered atomic requirements — one per sentence, each quoted from the line it
+> came from. Cover 100% of what is written, including anything that is only visible in the
+> screenshots. Nothing left out.
 
-### 2 · Turn the brief into a numbered acceptance contract
+Produced [`Docs/SPEC_CHECKLIST.md`](Docs/SPEC_CHECKLIST.md): **120 requirements**, R01–R100 from the
+text and V01–V20 from the images. This is what makes "done" a question with an answer.
 
-Before any code: **120 atomic requirements**, each quoted from the sentence it came from.
-R01–R100 from the text, V01–V20 from the screenshots —
-[`Docs/SPEC_CHECKLIST.md`](Docs/SPEC_CHECKLIST.md).
+### 3 · Write the implementation spec, with the engineering rules stated up front
 
-```
-| R55 | Takes at most one damage from a single blast | "It takes no more than one damage from a single blast." |
-| V14 | TNT-Rocket = 3 rows + 3 columns = 6 rockets   | p3_tnt_rocket_combo.png                                |
-```
+> Write the implementation specification from `SPEC_SOURCE.md`.
+> Follow OOP principles — encapsulation, inheritance, polymorphism.
+> Watch the software patterns: singleton only where it is justified, nowhere else; no third-party
+> dependency injection.
+> Respect UI/UX rules and modern design principles; take layout, colours and proportions from the
+> screenshots rather than inventing them.
+> Keep the line count down and no repeated code.
+> Never add a feature the brief does not describe.
+> Tag every rule with where it came from.
+> Split the work across parallel sub-agents on disjoint sections, under a shared naming contract.
 
-This is what makes "done" a question with an answer. Every later agent is graded against these
-numbers rather than against a vibe.
-
-### 3 · Freeze a shared contract *before* going parallel
-
-Parallel agents that share no vocabulary will invent conflicting names — three spellings of the
-same class, four ideas about which layer owns gravity. So the skeleton was fixed first: namespace
-tree, folder layout, class names, key method signatures, and the rule that dependencies point one
-way.
-
-Alongside it, the tagging convention that ended up doing most of the heavy lifting:
+Produced [`CLAUDE.md`](CLAUDE.md), the ~490 KB spec the game was then built from. The tagging
+requirement is what makes it auditable afterwards:
 
 | Tag | Meaning | Negotiable? |
 | :-- | :-- | :-- |
-| `[SPEC]` | Comes from a sentence in the brief — quoted inline | **No** |
+| `[SPEC]` | A sentence from the brief, quoted inline | **No** |
 | `[IMG]` | Measured out of a screenshot — names which one | **No** |
-| `[IMPL]` | The brief is silent here; this is a decision, with its reasoning | Yes, if reasoning survives |
+| `[IMPL]` | The brief is silent; a decision, with its reasoning | Yes, if the reasoning survives |
 | `[FREE]` | The brief explicitly leaves it open (animation style) | Yes |
 
-Four tags are why a reviewer can open any line of the implementation spec and immediately see
-whether it is a requirement or a choice. Where the brief is silent — the chalice box door's health,
-the horizontal/vertical split for a random rocket — the decision is tagged `[IMPL]`, given a
-reason, and exposed in `GameConfig` instead of buried in a method.
+Where the brief says nothing — the chalice box door's health, the horizontal/vertical split for a
+random rocket — the choice is tagged `[IMPL]`, given a reason, and exposed in `GameConfig` rather
+than buried in a method.
 
-### 4 · Fan out on disjoint sections, not on the same file
+### 4 · Put a separate sub-agent on it as the controller
 
-Four sub-agents wrote different section ranges of the implementation spec at the same time. Each
-one received the same four things:
+> Have a sub-agent act as the controller, not the author.
+> Check the spec against every requirement in the checklist: 100% coverage and 100% quality.
+> Report anything missing, anything invented that is not in the brief, anything contradicting it,
+> and any `[IMPL]` decision left without a reason.
+> Report only — do not fix. Repeat until the report comes back empty.
 
-```
-1. The extracted source dossier      → the only source of truth
-2. The shared architecture contract  → names and signatures you may not invent around
-3. Exactly which sections to write   → disjoint ranges, no overlap, no merge conflicts
-4. The writing rules                 → tag every rule; quote the sentence; never add a game
-                                       feature the brief does not describe; real compilable C#,
-                                       no TODOs, no placeholders
-```
+Keeping *find* and *fix* in separate hands is the part that matters. An agent asked to do both will
+quietly rewrite a finding into something it can justify.
 
-Two details that made the difference: telling each agent to **actually open the screenshots**
-rather than trust the written analysis, and requiring a `## OPEN QUESTIONS` section at the end so
-disagreements with the contract surfaced as notes instead of silent divergence.
+### 5 · Build from the spec, not from the conversation
 
-The result is [`CLAUDE.md`](CLAUDE.md) — a ~490 KB implementation specification covering project
-setup through acceptance tests, from which the game was then built.
+> Read `CLAUDE.md` and build the game.
 
-### 5 · Review with a different agent than the one that wrote it
+Configs, prefabs and both scenes are generated by editor scripts rather than assembled by hand, so
+the whole setup is reproducible from three menu clicks.
 
-An author checking its own work confirms its own assumptions. Review ran as a separate pass with
-its own criteria, against the checklist rather than against the prose:
+### 6 · Fix defects with the same discipline
 
-```
-For EVERY requirement R01–R100 and V01–V20:
-  - which section implements it?
-  - quote the line that does
-  - if nothing does, say MISSING
+> Reproduce it headlessly and capture a real frame — do not judge by opinion.
+> Find the root cause in the data, not in the symptom.
+> Fix the generator rather than the generated file.
+> Verify with a fresh capture, and write the trap back into the spec so it cannot return.
+> Have a sub-agent check the result against the criteria again.
 
-Then, separately:
-  - anything stated as a rule that is NOT in the brief?           → flag as INVENTED
-  - anything contradicting the brief?                             → flag as CONFLICT
-  - any [IMPL] decision without a reason?                         → flag as UNJUSTIFIED
+Missing celebration particles, for instance, turned out to be three separate faults visible in the
+scene and prefab files: an emission module with zero bursts, a material reference serialised as
+`{fileID: 0}`, and a canvas in Overlay mode where a particle system cannot render at all. Each one
+is now a written warning in `CLAUDE.md`.
 
-Do not fix anything. Report only.
-```
-
-Splitting *find* from *fix* matters. An agent asked to do both will quietly rewrite a finding into
-something it can justify. Loop until the report is empty.
-
-### 6 · Debug through data, and fix the generator rather than the artifact
-
-Every asset in this project — configs, prefabs, both scenes — is produced by an editor script. So
-when something looked wrong, the loop was:
-
-1. **Reproduce headlessly.** `-batchmode` play-mode runs that force a state and capture a real
-   1080×1920 frame, so "is it broken?" is answered by an image, not an opinion.
-2. **Find the cause in the data.** Scene and prefab files are YAML; the truth is in there.
-   Missing celebration particles turned out to be three separate facts, all visible in the files:
-   an emission module with zero bursts, a material reference serialised as `{fileID: 0}`, and a
-   canvas in Overlay mode where a particle system cannot render at all.
-3. **Fix the generator, not the generated file.** Patching the scene would have survived exactly
-   until the next regeneration.
-4. **Re-verify with the same capture**, and write the trap into the spec so it cannot come back.
-
-That last step is the one people skip. Several sections of `CLAUDE.md` now carry explicit warnings
-that exist only because the mistake was made once — *"`SetBurst(0, …)` throws on an empty burst
-array, always use `SetBursts`"*, *"a material created with `new Material()` becomes null when saved
-into a prefab"*, *"in batch mode the editor loop ticks ~80× faster than the game loop, so measure
-in `Time.frameCount`"*.
-
-### What this bought
+### Result
 
 | | |
 | :-- | :-- |
 | Requirements traced to a source sentence | 120 / 120 |
-| Game features added beyond the brief | 0 — no score, stars, lives, currency, audio, shuffle or dead-end detection |
-| Decisions where the brief is silent | Tagged `[IMPL]`, given a reason, exposed in `GameConfig` |
-| Regression protection | Six batch-mode suites, runnable in one command each |
+| Features added beyond the brief | 0 — no score, stars, lives, currency, audio, shuffle or dead-end detection |
+| Decisions where the brief is silent | Tagged `[IMPL]`, reasoned, and configurable |
+| Regression protection | Six batch-mode suites, one command each |
 
 ### Co-authorship and disclosure
 
-This project was built with an agentic LLM (Claude) under the brief's explicit allowance, and it is
-stated here rather than left to be inferred.
+This project was built with an agentic LLM (Claude) under the brief's explicit allowance, stated
+here rather than left to be inferred. Extraction, drafting and mechanical verification were done by
+the model; the criteria, the review gates and the decisions about what counts as done were set by
+the author.
 
-The division of labour is worth being precise about. The model did the extraction, the drafting and
-the mechanical verification. The decisions that shaped the result were human: which requirement
-survives as `[SPEC]` and which is downgraded to `[IMPL]`, where parallelism helps and where it
-creates conflicts, when a report is credible and when it is an agent agreeing with itself, and
-when to stop.
-
-The condition in the brief — *knowing how the code works* — is not satisfied by having generated
-it. It is satisfied by the checklist, the tags and the test suites, which together make every rule
-in this repository answerable: **which sentence required this, and what proves it works?**
+Prompts like the ones above only work when they are written by someone who already knows the code —
+what it requires, where it is incomplete, and which principles it has to obey. That knowledge is
+what keeps the chain short and the output usable; without it, the same tools produce far more text
+and far less that survives review.
