@@ -72,12 +72,13 @@ namespace BlastGame.Gameplay
 {
     /// <summary>
     /// Tüm patlama şekillerini üretir (saf geometri) ve zincirle birlikte uygular.
-    /// PUBLIC API:
-    ///   RocketCells / TntCells / RocketRocketComboCells / TntTntComboCells / TntRocketComboCells
-    ///       -> saf HashSet&lt;GridPosition&gt;, test edilebilir
-    ///   BuildSingleShape(SpecialItem, GridPosition)     -> tekil patlama şekli
-    ///   BuildComboShape(ComboType, GridPosition)        -> combo patlama şekli
-    ///   Detonate(ExplosionShape, BlastResolver)         -> zincirli uygulama (coroutine)
+    /// PUBLIC API — geometrinin TEK kaynağı:
+    ///   BuildSingleShape(SpecialItem, GridPosition)                 -> tekil patlama şekli
+    ///   BuildSingleShape(SpecialItemKind, RocketOrientation, ...)   -> aynısı, sahne nesnesi olmadan
+    ///   BuildComboShape(ComboType, GridPosition)                    -> combo patlama şekli
+    ///   Detonate(ExplosionShape, BlastResolver, ...)                -> zincirli uygulama (coroutine)
+    /// Üretilen `ExplosionShape.Cells` saf sonuçtur ve testler bunu doğrular; ayrı bir
+    /// "saf küme" kopyası YOKTUR, olsaydı test ile sevk edilen kod ayrışabilirdi.
     /// </summary>
     public sealed class ExplosionResolver
     {
@@ -96,62 +97,16 @@ namespace BlastGame.Gameplay
 
         // ================================================================ SAF ŞEKİL FONKSİYONLARI
 
-        /// <summary>[SPEC] Roket: bulunduğu satırın/sütununun TAMAMI.</summary>
-        public HashSet<GridPosition> RocketCells(GridPosition center, RocketOrientation orientation)
-        {
-            var set = new HashSet<GridPosition>();
-            if (orientation == RocketOrientation.Horizontal)
-            {
-                for (int x = 0; x < _board.Width; x++)
-                    set.Add(new GridPosition(x, center.Y));
-            }
-            else
-            {
-                for (int y = 0; y < _board.Height; y++)
-                    set.Add(new GridPosition(center.X, y));
-            }
-            return set;
-        }
 
         /// <summary>[SPEC] "TNTs explode in a 5x5 area." -> yarıçap 2.</summary>
-        public HashSet<GridPosition> TntCells(GridPosition center)
+        private HashSet<GridPosition> TntCells(GridPosition center)
             => SquareCells(center, _config.TntExplosionRadius);          // 2
 
-        /// <summary>[SPEC] "2 perpendicular rockets in a + shape." -> tam satır + tam sütun.</summary>
-        public HashSet<GridPosition> RocketRocketComboCells(GridPosition center)
-        {
-            var set = RocketCells(center, RocketOrientation.Horizontal);
-            set.UnionWith(RocketCells(center, RocketOrientation.Vertical));
-            return set;
-        }
 
         /// <summary>[SPEC] "explodes in a 7x7 area." -> yarıçap 3.</summary>
-        public HashSet<GridPosition> TntTntComboCells(GridPosition center)
+        private HashSet<GridPosition> TntTntComboCells(GridPosition center)
             => SquareCells(center, _config.TntComboExplosionRadius);     // 3
 
-        /// <summary>
-        /// [SPEC] "3x3 array of exploding rockets in a + shape."
-        /// [IMG] p3_tnt_rocket_combo.png: 12 uçan parça = 6 roket = 3 yatay + 3 dikey.
-        /// Board dışına taşan hat KIRPILIR (kaydırılmaz).
-        /// </summary>
-        public HashSet<GridPosition> TntRocketComboCells(GridPosition center)
-        {
-            var set = new HashSet<GridPosition>();
-            int span = _config.TntRocketArmSpan;                          // 1
-            for (int dy = -span; dy <= span; dy++)
-            {
-                int y = center.Y + dy;
-                if (y < 0 || y >= _board.Height) continue;                // hat yok
-                for (int x = 0; x < _board.Width; x++) set.Add(new GridPosition(x, y));
-            }
-            for (int dx = -span; dx <= span; dx++)
-            {
-                int x = center.X + dx;
-                if (x < 0 || x >= _board.Width) continue;                 // hat yok
-                for (int y = 0; y < _board.Height; y++) set.Add(new GridPosition(x, y));
-            }
-            return set;
-        }
 
         private HashSet<GridPosition> SquareCells(GridPosition center, int radius)
         {
@@ -171,7 +126,22 @@ namespace BlastGame.Gameplay
         public ExplosionShape BuildSingleShape(SpecialItem item, GridPosition center)
         {
             if (item is RocketItem rocket)
-                return BuildRocketShape(center, rocket.Orientation, ExplosionVisual.SingleRocket);
+                return BuildSingleShape(SpecialItemKind.Rocket, rocket.Orientation, center);
+
+            return BuildSingleShape(SpecialItemKind.Tnt, RocketOrientation.Horizontal, center);
+        }
+
+        /// <summary>
+        /// Aynı şekli sahne nesnesi OLMADAN üretir. Yukarıdaki aşırı yükleme buraya yönlendirir,
+        /// yani bu metot oyunun gerçekten çalıştırdığı yolun TA KENDİSİDİR.
+        /// [IMPL] Geometri testleri bunu çağırır. Testin ayrı bir "saf" kopyayı doğrulaması,
+        /// sevk edilen kodun test edilmemesi demekti (review'da bulundu ve kaldırıldı).
+        /// </summary>
+        public ExplosionShape BuildSingleShape(SpecialItemKind kind, RocketOrientation orientation,
+                                               GridPosition center)
+        {
+            if (kind == SpecialItemKind.Rocket)
+                return BuildRocketShape(center, orientation, ExplosionVisual.SingleRocket);
 
             return BuildRadialShape(center, TntCells(center), ExplosionVisual.SingleTnt);
         }

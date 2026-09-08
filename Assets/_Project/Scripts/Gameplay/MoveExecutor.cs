@@ -7,11 +7,7 @@ using UnityEngine;
 namespace BlastGame.Gameplay
 {
     public enum TapKind { Invalid, CubeGroup, Special }
-}
 
-
-namespace BlastGame.Gameplay
-{
     /// <summary>
     /// Bir hamlenin TEK giriş noktası. Girdi kilidini, hamle düşümünü, patlama zincirini,
     /// gravity/refill'i, hint tazelemeyi ve kazanma/kaybetme değerlendirmesini sıraya koyar.

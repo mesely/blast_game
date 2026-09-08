@@ -34,25 +34,35 @@ namespace BlastGame.EditorTools
             ExplosionResolver ex = new ExplosionResolver(b, cfg, anim, null);
             GridPosition c = new GridPosition(4, 5);
 
+            // Geometri, oyunun ÇALIŞTIRDIĞI yoldan doğrulanır: BuildSingleShape / BuildComboShape.
+            // Ayrı bir "saf küme" kopyasını test etmek, sevk edilen kodu test etmemek demekti.
+            GridPosition corner = new GridPosition(0, 0);
+            int Cells(ExplosionShape s) => s.Cells.Count;
+
             // [SPEC] "Rockets split into 2 parts ... damaging cells one by one"
-            Eq(ex.RocketCells(c, RocketOrientation.Horizontal).Count, W, "yatay roket = satırın tamamı");
-            Eq(ex.RocketCells(c, RocketOrientation.Vertical).Count,   H, "dikey roket = sütunun tamamı");
+            Eq(Cells(ex.BuildSingleShape(SpecialItemKind.Rocket, RocketOrientation.Horizontal, c)), W,
+               "yatay roket = satırın tamamı");
+            Eq(Cells(ex.BuildSingleShape(SpecialItemKind.Rocket, RocketOrientation.Vertical, c)), H,
+               "dikey roket = sütunun tamamı");
 
             // [SPEC] "TNTs explode in a 5x5 area."
-            Eq(ex.TntCells(c).Count, 25, "TNT 5x5");
+            Eq(Cells(ex.BuildSingleShape(SpecialItemKind.Tnt, RocketOrientation.Horizontal, c)), 25,
+               "TNT 5x5");
             // kenarda kırpma
-            Eq(ex.TntCells(new GridPosition(0, 0)).Count, 9, "TNT köşede kırpılır (3x3)");
+            Eq(Cells(ex.BuildSingleShape(SpecialItemKind.Tnt, RocketOrientation.Horizontal, corner)), 9,
+               "TNT köşede kırpılır (3x3)");
 
             // [SPEC] "2 perpendicular rockets in a + shape"
-            Eq(ex.RocketRocketComboCells(c).Count, W + H - 1, "Rocket-Rocket + şekli");
+            Eq(Cells(ex.BuildComboShape(ComboType.RocketRocket, c)), W + H - 1, "Rocket-Rocket + şekli");
 
             // [SPEC] "TNT-TNT combo, which explodes in a 7x7 area"
-            Eq(ex.TntTntComboCells(c).Count, 49, "TNT-TNT 7x7");
+            Eq(Cells(ex.BuildComboShape(ComboType.TntTnt, c)), 49, "TNT-TNT 7x7");
 
             // [SPEC] "3x3 array of exploding rockets in a + shape"  -> 3 satır + 3 sütun
-            Eq(ex.TntRocketComboCells(c).Count, 3 * W + 3 * H - 9, "TNT-Rocket 3 satır + 3 sütun");
+            Eq(Cells(ex.BuildComboShape(ComboType.TntRocket, c)), 3 * W + 3 * H - 9,
+               "TNT-Rocket 3 satır + 3 sütun");
             // köşede: 2 satır + 2 sütun
-            Eq(ex.TntRocketComboCells(new GridPosition(0, 0)).Count, 2 * W + 2 * H - 4,
+            Eq(Cells(ex.BuildComboShape(ComboType.TntRocket, corner)), 2 * W + 2 * H - 4,
                "TNT-Rocket köşede kırpılır");
 
             // ---- Combo sınıflandırma (Bölüm 14.3 öncelik sırası)
